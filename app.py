@@ -1,6 +1,6 @@
 import os
 from flask import Flask, render_template, request, jsonify
-form openai import openai
+from openai import OpenAI
 
 app = Flask(__name__)
 
@@ -28,18 +28,17 @@ def index():
         if not prompt:
             return jsonify({"error": "Empty prompt"}), 400
 
-            try:
-                res = client.chat.completions.create(
-                    model="openrouter/free",
-                    messages=[
-                        {"role": "system", "content": TUTOR_INSTRUCTIONS}
-                        {"role": "user", "content": prompt},
-                    ],
-                )
-                return jsonify({"answer": res.choices[0].messages.content})
-                except Exception as err:
-                    return jsonify({"error": str(err)}), 502
+    try:
+        res = client.chat.completions.create(
+            model="openrouter/free",
+            messages=[
+                {"role": "system", "content": TUTOR_INSTRUCTIONS},
+                {"role": "user", "content": prompt},
+            ],
+        )
+        return jsonify({"answer": res.choices[0].message.content})
+    except Exception as err:
+        return jsonify({"error": str(err)}), 502
 
-                    if __name__ "__main__":
-                        app.run(host="0.0.0.0", port=5000)
-                        
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)

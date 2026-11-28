@@ -1,0 +1,113 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #121212;
+  color: #e4e4e7;
+  display: flex;
+  justify-content: center;
+  height: 100vh;
+}
+
+.wrapper {
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 20px;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #27272a;
+}
+
+header h1 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+header span {
+  font-size: 0.85rem;
+  color: #a1a1aa;
+}
+
+.feed {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.msg {
+  padding: 12px 15px;
+  border-radius: 6px;
+  line-height: 1.55;
+  font-size: 0.95rem;
+  max-width: 82%;
+}
+
+.msg.user {
+  background-color: #27272a;
+  align-self: flex-end;
+}
+
+.msg.bot {
+  background-color: #18181b;
+  border: 1px solid #27272a;
+  align-self: flex-start;
+}
+
+.msg pre {
+  margin: 10px 0;
+  border-radius: 4px;
+  overflow-x: auto;
+}
+
+.composer {
+  display: flex;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #27272a;
+}
+
+textarea {
+  flex: 1;
+  background-color: #18181b;
+  color: #f4f4f5;
+  border: 1px solid #3f3f46;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  resize: none;
+  outline: none;
+}
+
+textarea:focus {
+  border-color: #71717a;
+}
+
+button {
+  background-color: #f4f4f5;
+  color: #121212;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  padding: 0 20px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #d4d4d8;
+}
