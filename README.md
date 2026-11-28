@@ -1,2 +1,2 @@
 # CodeSensei
-This is a my first AI bot which is able to teach about coding and programming
+This is my first AI bot, named CodeSensei, which teaches coding and programming. It can also write code in different languages, and it asks one quick question after every topic explanation or code snippet. I used the Gemini API to integrate the AI. I had tried many AI versions, and Gemini was the most successful model I used, as other AIs were a bit difficult for me to set up. I will also try to make it more interactive and responsive in the future.
