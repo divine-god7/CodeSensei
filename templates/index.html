@@ -1,69 +1,89 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>CodeSensei</title>
-        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-        <link rel="stylesheet" href="https://cloudflare.com">
-        <script scr="https://jsdelivr.net"></script>
-        <script scr="https://cloudflare.com"></script>
-    </head>
-    <body>
-        <div class="wrapper">
-            <header>
-                <h1>CodeSensei</h1>
-                <span>Programming &amp; Debugging Assistant</span>
-            </header>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeSensei</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <h1>CodeSensei</h1>
+      <span>Programming &amp; Debugging Assistant</span>
+    </header>
 
-            <scetion id="feed" class="feed">
-                <div class="msg bot">Ask a programming question or paste code to debug.</div>
-            </scetion>
+    <section id="feed" class="feed">
+      <div class="msg bot">Ask a programming question or paste code to debug.</div>
+    </section>
 
-            <form id="prompt-form" class="composer">
-                <textarea id="prompt-input" rows="2" placeholder="Write your question or paste code..." required></textarea>
-                <button type="submit">Ask</button>
-            </form>    
-        </div>
+    <form id="prompt-form" class="composer">
+      <textarea id="prompt-input" rows="2" placeholder="Write your question or paste code... (Enter to send)" required></textarea>
+      <button type="submit">Ask</button>
+    </form>
+  </div>
 
-        <script>
-            const from = document.getElementById("prompt-from");
-            const input = document.getElementById("prompt-input");
-            const feed = document.getElementById("feed")
+  <script>
+    const form = document.getElementById("prompt-form");
+    const input = document.getElementById("prompt-input");
+    const feed = document.getElementById("feed");
 
-            function appendMessage(content, role) {
-                const el = document.createElement("div");
-                el.className =`msg ${role}`;
-                el.innerHTML = content;
-                feed.appendChild(el);
-                feed.scrollTop = frrd.scrollHeight;
-                el.querySelectionAll("pre code").forEach((b) => hljs.highlightElement(b));
-                return el;
-            }
+    function formatReply(text) {
+      const escaped = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
 
-            form.addEventListener("submit", async (e) => {
-                e.preventDefault();
-                const prompt = input.value.trim();
-                if (!prompt) return;
+      return escaped
+        .replace(/```[\w]*\n([\s\(\S\)]*?)```/g, "<pre><code>$1</code></pre>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n/g, "<br>");
+    }
 
-                appendMessage(prompt.replace(/\n/g, "<br>"), "user");
-                input.value = "";
-                const pending = appendMassage("Working on it...", "bot");
-              
-                const responce = await fetch("/ask", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ prompt })
-                });
+    function appendMessage(html, role) {
+      const el = document.createElement("div");
+      el.className = `msg ${role}`;
+      el.innerHTML = html;
+      feed.appendChild(el);
+      feed.scrollTop = feed.scrollHeight;
+      return el;
+    }
 
-              const payload = await response.json();
-              if (payload.answer) {
-                pending.innerHTML = marked.parse(payload.answer);
-                pending.qureySelectorAll("pre code").forEach((b) => hljs.highlightElement(b));  
-              } else {
-                pending.textContent = payload.error || "Request failed.";
-              }
-            });
-        </script>
-    </body>
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const prompt = input.value.trim();
+      if (!prompt) return;
+
+      appendMessage(prompt.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>"), "user");
+      input.value = "";
+      const pending = appendMessage("Working on it...", "bot");
+
+      try {
+        const response = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt })
+        });
+
+        const payload = await response.json();
+        if (payload.answer) {
+          pending.innerHTML = formatReply(payload.answer);
+        } else {
+          pending.textContent = payload.error || "Request failed.";
+        }
+      } catch (err) {
+        pending.textContent = "Error: " + err.message;
+      }
+      feed.scrollTop = feed.scrollHeight;
+    });
+  </script>
+</body>
 </html>
